@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>呼吸法ガイド</title>
+<style>
+  :root {
+    --bg1: #0f2027;
+    --bg2: #203a43;
+    --bg3: #2c5364;
+    --accent: #7fd8e8;
+    --accent-soft: rgba(127, 216, 232, 0.35);
+    --text: #eaf6f8;
+    --text-dim: #9fc3cb;
+    --card: rgba(255, 255, 255, 0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: linear-gradient(160deg, var(--bg1), var(--bg2) 50%, var(--bg3));
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    margin: 8px 0 4px;
+  }
+  .subtitle { color: var(--text-dim); font-size: 0.85rem; margin-bottom: 24px; }
+
+  /* ---------- 設定画面 ---------- */
+  #settings { width: 100%; max-width: 420px; }
+  .presets { display: flex; gap: 8px; margin-bottom: 20px; }
+  .presets button {
+    flex: 1;
+    padding: 10px 4px;
+    border: 1px solid var(--accent-soft);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .presets button:hover { background: var(--card); }
+  .presets button small { display: block; color: var(--text-dim); font-size: 0.7rem; margin-top: 2px; }
+
+  .fields {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    display: grid;
+    gap: 14px;
+  }
+  .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .field label { font-size: 0.95rem; }
+  .stepper { display: flex; align-items: center; gap: 6px; }
+  .stepper button {
+    width: 36px; height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    font-size: 1.2rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .stepper button:active { background: var(--accent-soft); }
+  .stepper input {
+    width: 64px;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 1.05rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.25);
+    color: var(--text);
+  }
+  .stepper input:focus { outline: none; border-color: var(--accent); }
+  .stepper .unit { color: var(--text-dim); font-size: 0.8rem; width: 2em; }
+
+  .options { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--text-dim); font-size: 0.9rem; }
+  .options input { accent-color: var(--accent); width: 18px; height: 18px; }
+
+  #totalTime { text-align: center; color: var(--text-dim); font-size: 0.85rem; margin-top: 16px; }
+
+  .primary-btn {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #4ac6dd, #7fd8e8);
+    color: #06282e;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .primary-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(127, 216, 232, 0.35); }
+
+  /* ---------- セッション画面 ---------- */
+  #session {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    flex: 1;
+    justify-content: center;
+  }
+  #cycleInfo { color: var(--text-dim); font-size: 1rem; letter-spacing: 0.1em; min-height: 1.4em; }
+
+  .circle-wrap {
+    position: relative;
+    width: min(70vw, 300px);
+    height: min(70vw, 300px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .circle-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, 0.18);
+  }
+  #circle {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), rgba(127,216,232,0.55) 45%, rgba(74,198,221,0.25));
+    box-shadow: 0 0 60px var(--accent-soft);
+    transform: scale(0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+  }
+  #phaseLabel { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.2em; text-shadow: 0 1px 6px rgba(0,0,0,0.4); }
+  #phaseCount { font-size: 2.6rem; font-weight: 300; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px rgba(0,0,0,0.4); }
+
+  #stopBtn {
+    padding: 12px 40px;
+    border: 1px solid var(--accent-soft);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.95rem;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+  }
+  #stopBtn:hover { background: var(--card); }
+
+  /* ---------- 完了画面 ---------- */
+  #done {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    text-align: center;
+  }
+  #done .emoji { font-size: 3rem; }
+  #done p { color: var(--text-dim); }
+  #done .primary-btn { width: auto; padding: 14px 48px; }
+
+  [hidden] { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #circle { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <h1>呼吸法ガイド</h1>
+  <p class="subtitle">秒数と回数を決めて、円に合わせて呼吸しましょう</p>
+
+  <!-- 設定画面 -->
+  <section id="settings">
+    <div class="presets" role="group" aria-label="プリセット">
+      <button type="button" data-preset="4,7,8,4">4-7-8呼吸法<small>4·7·8 × 4回</small></button>
+      <button type="button" data-preset="4,4,4,6">ボックス呼吸<small>4·4·4 × 6回</small></button>
+      <button type="button" data-preset="5,0,7,10">リラックス<small>5·0·7 × 10回</small></button>
+    </div>
+
+    <div class="fields">
+      <div class="field">
+        <label for="inhale">吸う</label>
+        <div class="stepper">
+          <button type="button" data-step="inhale,-1" aria-label="吸う秒数を減らす">−</button>
+          <input id="inhale" type="number" inputmode="numeric" min="1" max="60" value="4">
+          <button type="button" data-step="inhale,1" aria-label="吸う秒数を増やす">＋</button>
+          <span class="unit">秒</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="hold">止める</label>
+        <div class="stepper">
+          <button type="button" data-step="hold,-1" aria-label="止める秒数を減らす">−</button>
+          <input id="hold" type="number" inputmode="numeric" min="0" max="60" value="7">
+          <button type="button" data-step="hold,1" aria-label="止める秒数を増やす">＋</button>
+          <span class="unit">秒</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="exhale">吐く</label>
+        <div class="stepper">
+          <button type="button" data-step="exhale,-1" aria-label="吐く秒数を減らす">−</button>
+          <input id="exhale" type="number" inputmode="numeric" min="1" max="60" value="8">
+          <button type="button" data-step="exhale,1" aria-label="吐く秒数を増やす">＋</button>
+          <span class="unit">秒</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cycles">繰り返し</label>
+        <div class="stepper">
+          <button type="button" data-step="cycles,-1" aria-label="繰り返し回数を減らす">−</button>
+          <input id="cycles" type="number" inputmode="numeric" min="1" max="100" value="4">
+          <button type="button" data-step="cycles,1" aria-label="繰り返し回数を増やす">＋</button>
+          <span class="unit">回</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="options">
+      <input id="soundOn" type="checkbox" checked>
+      <label for="soundOn">フェーズの切り替えを音で知らせる</label>
+    </div>
+
+    <p id="totalTime"></p>
+    <button id="startBtn" class="primary-btn" type="button">はじめる</button>
+  </section>
+
+  <!-- セッション画面 -->
+  <section id="session" hidden>
+    <p id="cycleInfo" aria-live="polite"></p>
+    <div class="circle-wrap">
+      <div class="circle-ring" aria-hidden="true"></div>
+      <div id="circle">
+        <div id="phaseLabel" aria-live="assertive">準備</div>
+        <div id="phaseCount">3</div>
+      </div>
+    </div>
+    <button id="stopBtn" type="button">中断する</button>
+  </section>
+
+  <!-- 完了画面 -->
+  <section id="done" hidden>
+    <div class="emoji">🌿</div>
+    <h2>おつかれさまでした</h2>
+    <p id="doneSummary"></p>
+    <button id="againBtn" class="primary-btn" type="button">もう一度</button>
+  </section>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const settingsEl = $("settings"), sessionEl = $("session"), doneEl = $("done");
+  const circle = $("circle"), phaseLabel = $("phaseLabel"), phaseCount = $("phaseCount");
+  const cycleInfo = $("cycleInfo"), totalTimeEl = $("totalTime"), doneSummary = $("doneSummary");
+
+  const inputs = { inhale: $("inhale"), hold: $("hold"), exhale: $("exhale"), cycles: $("cycles") };
+
+  const SCALE_MIN = 0.55, SCALE_MAX = 1;
+  let running = false;
+  let rafId = null;
+  let timerId = null;
+  let audioCtx = null;
+  let wakeLock = null;
+
+  // ---------- 設定値の読み書き ----------
+  function readSettings() {
+    const clamp = (el) => {
+      const min = Number(el.min), max = Number(el.max);
+      let v = Math.round(Number(el.value));
+      if (!Number.isFinite(v)) v = min;
+      v = Math.min(max, Math.max(min, v));
+      el.value = v;
+      return v;
+    };
+    return {
+      inhale: clamp(inputs.inhale),
+      hold: clamp(inputs.hold),
+      exhale: clamp(inputs.exhale),
+      cycles: clamp(inputs.cycles),
+    };
+  }
+
+  function formatDuration(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    if (m === 0) return `${s}秒`;
+    if (s === 0) return `${m}分`;
+    return `${m}分${s}秒`;
+  }
+
+  function updateTotalTime() {
+    const s = readSettings();
+    const total = (s.inhale + s.hold + s.exhale) * s.cycles;
+    totalTimeEl.textContent = `合計時間: 約${formatDuration(total)}`;
+  }
+
+  Object.values(inputs).forEach((el) => el.addEventListener("change", updateTotalTime));
+
+  // ステッパー（＋/−ボタン）
+  document.querySelectorAll("[data-step]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [name, delta] = btn.dataset.step.split(",");
+      const el = inputs[name];
+      el.value = Number(el.value || 0) + Number(delta);
+      updateTotalTime();
+    });
+  });
+
+  // プリセット
+  document.querySelectorAll("[data-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [i, h, e, c] = btn.dataset.preset.split(",");
+      inputs.inhale.value = i;
+      inputs.hold.value = h;
+      inputs.exhale.value = e;
+      inputs.cycles.value = c;
+      updateTotalTime();
+    });
+  });
+
+  // ---------- 音 ----------
+  function beep(freq, duration = 0.35) {
+    if (!$("soundOn").checked) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      const now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.25, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    } catch (_) { /* 音が出せない環境では無視 */ }
+  }
+
+  const PHASE_SOUND = { inhale: 660, hold: 550, exhale: 440 };
+
+  function vibrate(ms) {
+    if (navigator.vibrate) navigator.vibrate(ms);
+  }
+
+  // ---------- 画面切り替え ----------
+  function show(el) {
+    [settingsEl, sessionEl, doneEl].forEach((s) => (s.hidden = s !== el));
+  }
+
+  // ---------- 画面スリープ防止 ----------
+  async function acquireWakeLock() {
+    try {
+      if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
+    } catch (_) { /* 非対応・拒否時は無視 */ }
+  }
+  function releaseWakeLock() {
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  }
+
+  // ---------- セッション本体 ----------
+  const PHASE_DEF = {
+    inhale: { label: "吸って", scale: SCALE_MAX },
+    hold:   { label: "止めて", scale: null }, // 直前の大きさを維持
+    exhale: { label: "吐いて", scale: SCALE_MIN },
+  };
+
+  function setCircle(scale, durationSec) {
+    if (scale === null) return;
+    circle.style.transition = `transform ${durationSec}s ease-in-out`;
+    // 強制リフローで transition を確実に適用
+    void circle.offsetWidth;
+    circle.style.transform = `scale(${scale})`;
+  }
+
+  function stopTimers() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (timerId) { clearTimeout(timerId); timerId = null; }
+  }
+
+  function buildSchedule(s) {
+    const phases = [];
+    for (let c = 1; c <= s.cycles; c++) {
+      phases.push({ type: "inhale", dur: s.inhale, cycle: c });
+      if (s.hold > 0) phases.push({ type: "hold", dur: s.hold, cycle: c });
+      phases.push({ type: "exhale", dur: s.exhale, cycle: c });
+    }
+    return phases;
+  }
+
+  function runCountdown(remainingSec, onDone) {
+    const start = performance.now();
+    const tick = (now) => {
+      if (!running) return;
+      const elapsed = (now - start) / 1000;
+      const left = Math.max(0, remainingSec - elapsed);
+      phaseCount.textContent = Math.ceil(left) || "";
+      if (left <= 0) { onDone(); return; }
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startSession() {
+    const s = readSettings();
+    const schedule = buildSchedule(s);
+    running = true;
+    show(sessionEl);
+    acquireWakeLock();
+
+    // 開始前カウントダウン（3秒）
+    circle.style.transition = "transform 0.6s ease-in-out";
+    circle.style.transform = `scale(${SCALE_MIN})`;
+    phaseLabel.textContent = "準備";
+    cycleInfo.textContent = "楽な姿勢で座りましょう";
+    beep(520, 0.15);
+
+    let index = 0;
+
+    const runPhase = () => {
+      if (!running) return;
+      if (index >= schedule.length) { finishSession(s); return; }
+      const p = schedule[index];
+      const def = PHASE_DEF[p.type];
+      phaseLabel.textContent = def.label;
+      cycleInfo.textContent = `${p.cycle} / ${s.cycles} 回目`;
+      beep(PHASE_SOUND[p.type]);
+      vibrate(80);
+      setCircle(def.scale, p.dur);
+      runCountdown(p.dur, () => {
+        index++;
+        runPhase();
+      });
+    };
+
+    runCountdown(3, runPhase);
+  }
+
+  function finishSession(s) {
+    running = false;
+    stopTimers();
+    releaseWakeLock();
+    // 完了音（上昇する2音）
+    beep(660, 0.3);
+    timerId = setTimeout(() => beep(880, 0.5), 250);
+    const total = (s.inhale + s.hold + s.exhale) * s.cycles;
+    doneSummary.textContent =
+      `吸う${s.inhale}秒・止める${s.hold}秒・吐く${s.exhale}秒 × ${s.cycles}回（約${formatDuration(total)}）を完了しました`;
+    show(doneEl);
+  }
+
+  function abortSession() {
+    running = false;
+    stopTimers();
+    releaseWakeLock();
+    show(settingsEl);
+  }
+
+  // ---------- イベント ----------
+  $("startBtn").addEventListener("click", startSession);
+  $("stopBtn").addEventListener("click", abortSession);
+  $("againBtn").addEventListener("click", () => show(settingsEl));
+
+  // タブが非表示になったら中断（バックグラウンドではタイマーが不正確になるため）
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && running) abortSession();
+  });
+
+  updateTotalTime();
+})();
+</script>
+</body>
+</html>
